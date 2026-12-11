@@ -1,0 +1,630 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyCite | Add Reference</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #263445;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 245px;
+            height: 100vh;
+            background: #172b4d;
+            color: white;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            font-size: 11px;
+            color: #b8c7dc;
+            margin-bottom: 40px;
+        }
+
+        .menu a {
+            display: block;
+            color: #dce5f2;
+            text-decoration: none;
+            padding: 14px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #29466f;
+            color: white;
+        }
+
+        .main {
+            margin-left: 245px;
+            padding: 40px;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+        }
+
+        .header p {
+            color: #778399;
+            margin-top: 8px;
+        }
+
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 950px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e5eaf1;
+        }
+
+        .form-section h2 {
+            font-size: 18px;
+            color: #237b75;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 9px;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce2eb;
+            border-radius: 7px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #237b75;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .conditional-section {
+            display: none;
+        }
+
+        .field-note {
+            font-size: 12px;
+            color: #778399;
+            margin-top: 6px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 13px 22px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .save-button {
+            background: #237b75;
+            color: white;
+        }
+
+        .cancel-button {
+            background: #e9edf3;
+            color: #263445;
+            text-decoration: none;
+            padding: 13px 22px;
+            border-radius: 7px;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 180px;
+            }
+
+            .main {
+                margin-left: 180px;
+                padding: 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">EasyCite.</div>
+
+        <div class="tagline">
+            Your References. Organized. Cited. Simplified.
+        </div>
+
+        <nav class="menu">
+            <a href="/">Dashboard</a>
+            <a href="/library">My Library</a>
+            <a href="/add-reference" class="active">Add Reference</a>
+            <a href="#">Citation Generator</a>
+            <a href="#">Export References</a>
+            <a href="#">Settings</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+
+        <header class="header">
+            <h1>Add Reference</h1>
+            <p>Enter the details of your publication below.</p>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div style="
+                        background: #fdeaea;
+                        color: #b42318;
+                        padding: 12px;
+                        border-radius: 7px;
+                        margin-bottom: 20px;
+                        font-size: 14px;
+                    ">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="form-container">
+
+            <form method="POST" action="/add-reference">
+
+                <!-- BASIC INFORMATION -->
+                <section class="form-section">
+
+                    <h2>1. Basic Information</h2>
+
+                    <div class="form-group">
+                        <label for="reference_type">Reference Type *</label>
+
+                        <select id="reference_type"
+                                name="reference_type"
+                                required>
+
+                            <option value="">Select reference type</option>
+                            <option value="Book">Book</option>
+                            <option value="Journal Article">Journal Article</option>
+                            <option value="Website">Website</option>
+                            <option value="Conference Paper">Conference Paper</option>
+                            <option value="Thesis/Dissertation">Thesis/Dissertation</option>
+
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="title">Title *</label>
+
+                        <input
+                            type="text"
+                            id="title"
+                            name="title"
+                            placeholder="Enter publication title"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label for="year">Publication Year</label>
+
+                            <input
+                                type="number"
+                                id="year"
+                                name="year"
+                                placeholder="e.g., 2026"
+                                min="1000"
+                                max="9999"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="author">Primary Author</label>
+
+                            <input
+                                type="text"
+                                id="author"
+                                name="author"
+                                placeholder="e.g., Hernando, H. K."
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label for="authors">All Authors</label>
+
+                        <textarea
+                            id="authors"
+                            name="authors"
+                            placeholder="Enter each author on a separate line. Example:&#10;Hernando, H. K.&#10;Sicat, E. V."
+                        ></textarea>
+
+                        <p class="field-note">
+                            Enter one author per line. You can leave this blank if using Primary Author.
+                        </p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editors">Editors</label>
+
+                        <textarea
+                            id="editors"
+                            name="editors"
+                            placeholder="Enter each editor on a separate line."
+                        ></textarea>
+                    </div>
+
+                </section>
+
+                <!-- BOOK INFORMATION -->
+                <section class="form-section conditional-section"
+                         data-types="Book">
+
+                    <h2>2. Book Information</h2>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label for="publisher">Publisher</label>
+                            <input type="text" id="publisher" name="publisher">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="edition">Edition</label>
+                            <input
+                                type="text"
+                                id="edition"
+                                name="edition"
+                                placeholder="e.g., 2nd edition"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label for="isbn">ISBN</label>
+                        <input type="text" id="isbn" name="isbn">
+                    </div>
+
+                </section>
+
+                <!-- JOURNAL INFORMATION -->
+                <section class="form-section conditional-section"
+                         data-types="Journal Article">
+
+                    <h2>2. Journal Article Information</h2>
+
+                    <div class="form-group">
+                        <label for="journal_title">Journal Title</label>
+                        <input type="text"
+                               id="journal_title"
+                               name="journal_title">
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label for="volume">Volume</label>
+                            <input type="text" id="volume" name="volume">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="issue">Issue</label>
+                            <input type="text" id="issue" name="issue">
+                        </div>
+
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label for="pages">Page Range</label>
+                            <input
+                                type="text"
+                                id="pages"
+                                name="pages"
+                                placeholder="e.g., 25-38"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="article_number">Article Number</label>
+                            <input
+                                type="text"
+                                id="article_number"
+                                name="article_number"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label for="issn">ISSN</label>
+                        <input type="text" id="issn" name="issn">
+                    </div>
+
+                </section>
+
+                <!-- WEBSITE INFORMATION -->
+                <section class="form-section conditional-section"
+                         data-types="Website">
+
+                    <h2>2. Website Information</h2>
+
+                    <div class="form-group">
+                        <label for="publication">Website Name</label>
+                        <input
+                            type="text"
+                            id="publication"
+                            name="publication"
+                            placeholder="Enter website name"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="access_date">Access Date</label>
+                        <input
+                            type="date"
+                            id="access_date"
+                            name="access_date"
+                        >
+                    </div>
+
+                </section>
+
+                <!-- CONFERENCE INFORMATION -->
+                <section class="form-section conditional-section"
+                         data-types="Conference Paper">
+
+                    <h2>2. Conference Information</h2>
+
+                    <div class="form-group">
+                        <label for="conference_name">Conference Name</label>
+                        <input
+                            type="text"
+                            id="conference_name"
+                            name="conference_name"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="conference_location">Conference Location</label>
+                        <input
+                            type="text"
+                            id="conference_location"
+                            name="conference_location"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="proceedings_title">Proceedings Title</label>
+                        <input
+                            type="text"
+                            id="proceedings_title"
+                            name="proceedings_title"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="publisher">Publisher</label>
+                        <input type="text" id="publisher" name="publisher">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pages">Page Range</label>
+                        <input type="text" id="pages" name="pages">
+                    </div>
+
+                </section>
+
+                <!-- THESIS INFORMATION -->
+                <section class="form-section conditional-section"
+                         data-types="Thesis/Dissertation">
+
+                    <h2>2. Thesis and Dissertation Information</h2>
+
+                    <div class="form-group">
+                        <label for="institution">Institution / University</label>
+                        <input
+                            type="text"
+                            id="institution"
+                            name="institution"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="degree_type">Degree Type</label>
+                        <input
+                            type="text"
+                            id="degree_type"
+                            name="degree_type"
+                            placeholder="e.g., PhD dissertation, Master's thesis"
+                        >
+                    </div>
+
+                </section>
+
+                <!-- ONLINE ACCESS -->
+                <section class="form-section">
+
+                    <h2>3. Identification and Online Access</h2>
+
+                    <div class="form-group">
+                        <label for="doi">DOI</label>
+
+                        <input
+                            type="text"
+                            id="doi"
+                            name="doi"
+                            placeholder="e.g., 10.xxxx/example"
+                        >
+
+                        <p class="field-note">
+                            DOI is optional. You may enter a DOI or DOI URL.
+                        </p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="url">URL</label>
+
+                        <input
+                            type="url"
+                            id="url"
+                            name="url"
+                            placeholder="https://example.com"
+                        >
+                    </div>
+
+                </section>
+
+                <!-- ADDITIONAL INFORMATION -->
+                <section class="form-section">
+
+                    <h2>4. Additional Information</h2>
+
+                    <div class="form-group">
+                        <label for="abstract">Abstract</label>
+
+                        <textarea
+                            id="abstract"
+                            name="abstract"
+                            placeholder="Enter publication abstract (optional)"
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes">Personal Notes</label>
+
+                        <textarea
+                            id="notes"
+                            name="notes"
+                            placeholder="Add your own notes about this reference."
+                        ></textarea>
+                    </div>
+
+                </section>
+
+                <div class="buttons">
+
+                    <button type="submit" class="save-button">
+                        Save Reference
+                    </button>
+
+                    <a href="/library" class="cancel-button">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <script>
+        const referenceType = document.getElementById("reference_type");
+
+        const conditionalSections = document.querySelectorAll(
+            ".conditional-section"
+        );
+
+        function updateReferenceFields() {
+
+            const selectedType = referenceType.value;
+
+            conditionalSections.forEach(function(section) {
+
+                const types = section.dataset.types.split(",");
+
+                if (types.includes(selectedType)) {
+                    section.style.display = "block";
+                } else {
+                    section.style.display = "none";
+                }
+
+            });
+
+        }
+
+        referenceType.addEventListener("change", updateReferenceFields);
+
+        updateReferenceFields();
+    </script>
+
+</body>
+</html>

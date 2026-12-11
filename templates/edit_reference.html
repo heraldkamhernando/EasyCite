@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyCite | Edit Reference</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #263445;
+            margin: 0;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin-top: 30px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e9edf3;
+        }
+
+        .description {
+            color: #778399;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce2eb;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .conditional-section {
+            display: none;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        button, .cancel {
+            padding: 12px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        button {
+            background: #237b75;
+            color: white;
+            border: none;
+        }
+
+        .cancel {
+            background: #e9edf3;
+            color: #263445;
+        }
+
+        .flash-message {
+            background: #fdeaea;
+            color: #b42318;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .hint {
+            color: #778399;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Edit Reference</h1>
+
+    <p class="description">
+        Update the information of your saved reference.
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <h2>Basic Information</h2>
+
+        <label>Reference Type</label>
+        <select name="reference_type" id="reference_type" required>
+            <option value="Book" {% if reference.reference_type == "Book" %}selected{% endif %}>Book</option>
+            <option value="Journal Article" {% if reference.reference_type == "Journal Article" %}selected{% endif %}>Journal Article</option>
+            <option value="Website" {% if reference.reference_type == "Website" %}selected{% endif %}>Website</option>
+            <option value="Conference Paper" {% if reference.reference_type == "Conference Paper" %}selected{% endif %}>Conference Paper</option>
+            <option value="Thesis/Dissertation" {% if reference.reference_type == "Thesis/Dissertation" %}selected{% endif %}>Thesis/Dissertation</option>
+        </select>
+
+        <label>Title</label>
+        <input type="text" name="title" value="{{ reference.title or '' }}" required>
+
+        <label>Primary Author</label>
+        <input type="text" name="author" value="{{ reference.author or '' }}">
+
+        <label>Authors</label>
+        <textarea name="authors">{{ (reference.authors or []) | join('\n') }}</textarea>
+        <p class="hint">Enter one author per line.</p>
+
+        <label>Editors</label>
+        <textarea name="editors">{{ (reference.editors or []) | join('\n') }}</textarea>
+        <p class="hint">Enter one editor per line, if applicable.</p>
+
+        <label>Publication Year</label>
+        <input type="number" name="year" value="{{ reference.year or '' }}">
+
+        <h2>Publication Information</h2>
+
+        <label>Publication / Publisher</label>
+        <input type="text" name="publication" value="{{ reference.publication or '' }}">
+
+        <label>Publisher</label>
+        <input type="text" name="publisher" value="{{ reference.publisher or '' }}">
+
+        <label>Pages</label>
+        <input type="text" name="pages" value="{{ reference.pages or '' }}">
+
+        <!-- Book -->
+        <section class="conditional-section" data-type="Book">
+
+            <h2>Book Information</h2>
+
+            <label>Edition</label>
+            <input type="text" name="edition" value="{{ reference.edition or '' }}">
+
+            <label>ISBN</label>
+            <input type="text" name="isbn" value="{{ reference.isbn or '' }}">
+
+        </section>
+
+        <!-- Journal Article -->
+        <section class="conditional-section" data-type="Journal Article">
+
+            <h2>Journal Article Information</h2>
+
+            <label>Journal Title</label>
+            <input type="text" name="journal_title" value="{{ reference.journal_title or '' }}">
+
+            <label>Volume</label>
+            <input type="text" name="volume" value="{{ reference.volume or '' }}">
+
+            <label>Issue</label>
+            <input type="text" name="issue" value="{{ reference.issue or '' }}">
+
+            <label>Article Number</label>
+            <input type="text" name="article_number" value="{{ reference.article_number or '' }}">
+
+            <label>ISSN</label>
+            <input type="text" name="issn" value="{{ reference.issn or '' }}">
+
+        </section>
+
+        <!-- Website -->
+        <section class="conditional-section" data-type="Website">
+
+            <h2>Website Information</h2>
+
+            <label>Access Date</label>
+            <input
+                type="date"
+                name="access_date"
+                value="{{ reference.access_date.isoformat() if reference.access_date else '' }}"
+            >
+
+        </section>
+
+        <!-- Conference Paper -->
+        <section class="conditional-section" data-type="Conference Paper">
+
+            <h2>Conference Paper Information</h2>
+
+            <label>Conference Name</label>
+            <input type="text" name="conference_name" value="{{ reference.conference_name or '' }}">
+
+            <label>Conference Location</label>
+            <input type="text" name="conference_location" value="{{ reference.conference_location or '' }}">
+
+            <label>Proceedings Title</label>
+            <input type="text" name="proceedings_title" value="{{ reference.proceedings_title or '' }}">
+
+        </section>
+
+        <!-- Thesis / Dissertation -->
+        <section class="conditional-section" data-type="Thesis/Dissertation">
+
+            <h2>Thesis and Dissertation Information</h2>
+
+            <label>Institution</label>
+            <input type="text" name="institution" value="{{ reference.institution or '' }}">
+
+            <label>Degree Type</label>
+            <input type="text" name="degree_type" value="{{ reference.degree_type or '' }}">
+
+        </section>
+
+        <h2>Identification and Online Access</h2>
+
+        <label>DOI</label>
+        <input type="text" name="doi" value="{{ reference.doi or '' }}">
+
+        <label>URL</label>
+        <input type="url" name="url" value="{{ reference.url or '' }}">
+
+        <h2>Additional Information</h2>
+
+        <label>Abstract</label>
+        <textarea name="abstract">{{ reference.abstract or '' }}</textarea>
+
+        <label>Notes</label>
+        <textarea name="notes">{{ reference.notes or '' }}</textarea>
+
+        <div class="buttons">
+            <button type="submit">Save Changes</button>
+            <a href="{{ url_for('library') }}" class="cancel">Cancel</a>
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+    const referenceType = document.getElementById("reference_type");
+    const sections = document.querySelectorAll(".conditional-section");
+
+    function updateSections() {
+
+        const selectedType = referenceType.value;
+
+        sections.forEach(section => {
+
+            if (section.dataset.type === selectedType) {
+                section.style.display = "block";
+            } else {
+                section.style.display = "none";
+            }
+
+        });
+    }
+
+    referenceType.addEventListener("change", updateSections);
+
+    updateSections();
+</script>
+
+</body>
+</html>
