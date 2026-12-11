@@ -31,6 +31,9 @@ app.secret_key = os.environ.get(
     "SECRET_KEY",
     "easycite-local-development-key"
 )
+app.config["SESSION_COOKIE_SECURE"] = (
+    os.environ.get("RENDER") == "true"
+)
 
 # Flask-Login configuration
 login_manager = LoginManager()
